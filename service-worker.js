@@ -1,4 +1,4 @@
-const CACHE_NAME = "career-planner-html-v1";
+const CACHE_NAME = "career-planner-html-v2";
 
 const APP_ASSETS = [
   "./",

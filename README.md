@@ -12,6 +12,7 @@
 - 產生今日計畫
 - 產生本週計畫
 - 產生週回顧模板
+- 匯出與匯入 JSON，手動同步手機與電腦資料
 
 資料會儲存在瀏覽器的 localStorage，不需要後端資料庫。專案可以直接部署到 GitHub Pages，並支援手機加入主畫面，以 PWA 方式使用。
 
@@ -81,6 +82,23 @@ https://你的帳號.github.io/career-planner-html/
 - 如果你在手機新增任務，電腦不會自動看到。
 - 如果你清除瀏覽器資料，任務與行程可能會消失。
 - 如果要跨裝置同步，未來可以升級 Firebase、Supabase、Google Sheets 或 GitHub Gist。
+
+## 手動同步手機與電腦
+
+目前版本提供 JSON 匯出/匯入，適合在沒有後端資料庫時手動同步。
+
+從電腦同步到手機：
+
+1. 在電腦打開 GitHub Pages 網站。
+2. 按「匯出資料」，下載 `career-planner-backup-日期.json`。
+3. 用 AirDrop、LINE、Google Drive、iCloud Drive 或 email 把 JSON 檔傳到手機。
+4. 在手機打開同一個 GitHub Pages 網站。
+5. 按「匯入資料」，選剛剛的 JSON 檔。
+6. 確認覆蓋後，手機會載入電腦的任務與行程。
+
+從手機同步回電腦也是同樣流程：手機匯出 JSON，再到電腦匯入。
+
+提醒：匯入會覆蓋目前這台裝置上的任務與行程。匯入前如果不確定，建議先在目前裝置按「匯出資料」做一份備份。
 
 ## G. 未來升級方向
 

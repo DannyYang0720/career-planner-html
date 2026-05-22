@@ -1,4 +1,5 @@
 const STORAGE_KEY = "careerPlannerHtml.v1";
+const EXPORT_VERSION = 1;
 
 const goals = {
   "課業": ["傅立葉", "電路學", "線性代數", "考試", "報告"],
@@ -183,6 +184,83 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function exportData() {
+  const payload = {
+    app: "career-planner-html",
+    version: EXPORT_VERSION,
+    exportedAt: new Date().toISOString(),
+    tasks: state.tasks,
+    events: state.events,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `career-planner-backup-${todayString()}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function normalizeImportedData(data) {
+  const source = data && typeof data === "object" ? data : {};
+  const tasks = Array.isArray(source.tasks) ? source.tasks : null;
+  const events = Array.isArray(source.events) ? source.events : null;
+  if (!tasks || !events) {
+    throw new Error("檔案格式不正確，找不到 tasks 或 events。");
+  }
+
+  return {
+    tasks: tasks.map((task) => ({
+      id: String(task.id || uid("task")),
+      name: String(task.name || "未命名任務"),
+      goal: goals[task.goal] ? task.goal : String(task.goal || "課業"),
+      deadline: String(task.deadline || todayString()),
+      hours: Number(task.hours) || 1,
+      importance: Math.min(5, Math.max(1, Number(task.importance) || 3)),
+      urgency: Math.min(5, Math.max(1, Number(task.urgency) || 3)),
+      status: ["未開始", "進行中", "完成"].includes(task.status) ? task.status : "未開始",
+      notes: String(task.notes || ""),
+    })),
+    events: events.map((event) => ({
+      id: String(event.id || uid("event")),
+      title: String(event.title || "未命名行程"),
+      date: String(event.date || todayString()),
+      start: String(event.start || "09:00"),
+      end: String(event.end || "10:00"),
+      type: ["上課", "考試", "報告", "實驗室", "運動", "休息", "其他"].includes(event.type) ? event.type : "其他",
+    })),
+  };
+}
+
+function importDataFromFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const imported = normalizeImportedData(JSON.parse(reader.result));
+      const confirmed = window.confirm("匯入會覆蓋目前這台裝置的任務與行程，確定要繼續？");
+      if (!confirmed) return;
+
+      state.tasks = imported.tasks;
+      state.events = imported.events;
+      saveState();
+      resetTaskForm();
+      renderAll();
+      renderTodayPlan();
+      renderWeekPlan();
+      renderWeeklyReview();
+      window.alert("匯入完成。");
+    } catch (error) {
+      window.alert(error.message || "匯入失敗，請確認檔案是 Career Planner 匯出的 JSON。");
+    } finally {
+      $("#importDataInput").value = "";
+    }
+  });
+  reader.readAsText(file, "utf-8");
 }
 
 function renderGoals() {
@@ -633,6 +711,11 @@ function bindEvents() {
   $("#generateWeekBtn").addEventListener("click", renderWeekPlan);
   $("#generateReviewBtn").addEventListener("click", renderWeeklyReview);
   $("#clearAllBtn").addEventListener("click", clearAllData);
+  $("#exportDataBtn").addEventListener("click", exportData);
+  $("#importDataBtn").addEventListener("click", () => $("#importDataInput").click());
+  $("#importDataInput").addEventListener("change", (event) => {
+    importDataFromFile(event.target.files[0]);
+  });
   $("#cancelEditBtn").addEventListener("click", resetTaskForm);
   $("#taskImportance").addEventListener("input", (event) => {
     $("#importanceValue").textContent = event.target.value;

@@ -24,6 +24,23 @@
     </header>
 
     <main class="app-shell">
+      <section class="panel sync-panel" aria-labelledby="syncTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Sync</p>
+            <h2 id="syncTitle">手動同步</h2>
+          </div>
+          <div class="sync-actions">
+            <button id="exportDataBtn" class="primary-button" type="button">匯出資料</button>
+            <button id="importDataBtn" class="ghost-button" type="button">匯入資料</button>
+            <input id="importDataInput" class="hidden" type="file" accept="application/json,.json" />
+          </div>
+        </div>
+        <p class="sync-note">
+          在電腦匯出 JSON 檔，再到手機匯入同一個檔案，就能把任務與行程搬到另一台裝置。
+        </p>
+      </section>
+
       <section class="panel goals-panel" aria-labelledby="goalsTitle">
         <div class="section-heading">
           <div>

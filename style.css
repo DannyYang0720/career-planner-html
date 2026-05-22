@@ -79,6 +79,19 @@ button {
   justify-content: flex-end;
 }
 
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.sync-note {
+  max-width: 760px;
+  margin: 0;
+  color: var(--muted);
+}
+
 .app-shell {
   display: grid;
   gap: 18px;
@@ -437,6 +450,7 @@ input[type="range"] {
   }
 
   .header-actions,
+  .sync-actions,
   .section-heading {
     align-items: stretch;
     flex-direction: column;
