@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2f7d68" />
+    <meta name="description" content="個人生涯規劃與每日行動助理系統，可新增任務、固定行程並產生今日與本週計畫。" />
+    <title>個人生涯規劃與每日行動助理</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Student dashboard</p>
+        <h1>個人生涯規劃與每日行動助理</h1>
+      </div>
+      <div class="header-actions">
+        <button id="generateTodayBtn" class="primary-button" type="button">產生今日計畫</button>
+        <button id="clearAllBtn" class="danger-button" type="button">清除全部資料</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="panel goals-panel" aria-labelledby="goalsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A</p>
+            <h2 id="goalsTitle">長期目標</h2>
+          </div>
+        </div>
+        <div id="goalsGrid" class="goals-grid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="taskFormTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">B</p>
+            <h2 id="taskFormTitle">新增任務</h2>
+          </div>
+          <button id="cancelEditBtn" class="ghost-button hidden" type="button">取消編輯</button>
+        </div>
+        <form id="taskForm" class="form-grid">
+          <input id="taskId" type="hidden" />
+          <label>
+            任務名稱
+            <input id="taskName" type="text" placeholder="例如：傅立葉轉換複習" required />
+          </label>
+          <label>
+            所屬目標
+            <select id="taskGoal" required></select>
+          </label>
+          <label>
+            deadline
+            <input id="taskDeadline" type="date" required />
+          </label>
+          <label>
+            預估時間
+            <input id="taskHours" type="number" min="0.5" max="8" step="0.5" value="1" required />
+          </label>
+          <label>
+            重要性 1-5
+            <input id="taskImportance" type="range" min="1" max="5" value="3" />
+            <span id="importanceValue" class="range-value">3</span>
+          </label>
+          <label>
+            緊急性 1-5
+            <input id="taskUrgency" type="range" min="1" max="5" value="3" />
+            <span id="urgencyValue" class="range-value">3</span>
+          </label>
+          <label>
+            狀態
+            <select id="taskStatus">
+              <option>未開始</option>
+              <option>進行中</option>
+              <option>完成</option>
+            </select>
+          </label>
+          <label class="wide-field">
+            備註
+            <textarea id="taskNotes" rows="3" placeholder="例如：先看公式，再做三題"></textarea>
+          </label>
+          <button id="taskSubmitBtn" class="primary-button wide-field" type="submit">新增任務</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="scheduleFormTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">C</p>
+            <h2 id="scheduleFormTitle">固定行程</h2>
+          </div>
+        </div>
+        <form id="scheduleForm" class="form-grid">
+          <label>
+            行程名稱
+            <input id="eventTitle" type="text" placeholder="例如：電路學上課" required />
+          </label>
+          <label>
+            日期
+            <input id="eventDate" type="date" required />
+          </label>
+          <label>
+            開始時間
+            <input id="eventStart" type="time" required />
+          </label>
+          <label>
+            結束時間
+            <input id="eventEnd" type="time" required />
+          </label>
+          <label>
+            類型
+            <select id="eventType">
+              <option>上課</option>
+              <option>考試</option>
+              <option>報告</option>
+              <option>實驗室</option>
+              <option>運動</option>
+              <option>休息</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <button class="primary-button" type="submit">新增固定行程</button>
+        </form>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel" aria-labelledby="taskListTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Tasks</p>
+              <h2 id="taskListTitle">任務清單</h2>
+            </div>
+          </div>
+          <div id="taskList" class="item-list"></div>
+        </article>
+
+        <article class="panel" aria-labelledby="scheduleListTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Schedule</p>
+              <h2 id="scheduleListTitle">行程列表</h2>
+            </div>
+          </div>
+          <div id="scheduleList" class="item-list"></div>
+        </article>
+      </section>
+
+      <section class="panel plan-panel" aria-labelledby="todayPlanTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">D</p>
+            <h2 id="todayPlanTitle">今日計畫</h2>
+          </div>
+          <button id="generateTodayBtnSecondary" class="primary-button" type="button">產生今日計畫</button>
+        </div>
+        <div id="todayPlan" class="plan-grid"></div>
+      </section>
+
+      <section class="panel plan-panel" aria-labelledby="weekPlanTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">E</p>
+            <h2 id="weekPlanTitle">本週計畫</h2>
+          </div>
+          <button id="generateWeekBtn" class="primary-button" type="button">產生本週計畫</button>
+        </div>
+        <div id="weekPlan" class="week-grid"></div>
+      </section>
+
+      <section class="panel plan-panel" aria-labelledby="reviewTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">F</p>
+            <h2 id="reviewTitle">週回顧</h2>
+          </div>
+          <button id="generateReviewBtn" class="primary-button" type="button">產生週回顧</button>
+        </div>
+        <div id="weeklyReview" class="review-grid"></div>
+      </section>
+    </main>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">目前沒有資料。</div>
+    </template>
+
+    <script src="./app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && ["http:", "https:"].includes(window.location.protocol)) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+            console.warn("Service worker registration failed:", error);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
